@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -704,6 +704,34 @@
     
   
     Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/upgrade-to-3.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.7
   
 
     
@@ -3345,7 +3373,7 @@
   <span class="md-ellipsis">
     
   
-    ExternalModel
+    ExternalModel and ExternalProvider
   
 
     
@@ -3960,6 +3988,11 @@
 <td>Embedding inference (<code>worker_tenant</code>)</td>
 </tr>
 <tr>
+<td><code>api_json_bbr</code></td>
+<td><code>test_json_bbr_authz.py</code>, <code>test_rerank_inference.py</code></td>
+<td>JSON BBR authZ on <code>/v1/*</code> JSON endpoints (<code>serial</code>)</td>
+</tr>
+<tr>
 <td><code>models_endpoint</code></td>
 <td><code>test_models_endpoint.py</code></td>
 <td><code>/v1/models</code> subscription-aware filtering (<code>worker_tenant</code>)</td>
@@ -4056,8 +4089,8 @@
 </tr>
 <tr>
 <td><code>inference_priority</code></td>
-<td><code>test_inference_priority.py</code></td>
-<td>Subscription <code>inferencePriority</code> / InferenceObjective (<code>serial</code>)</td>
+<td><code>test_inference_priority.py</code>, <code>test_pool_payload_fidelity.py</code>, <code>test_tenant_ipp_payload_fidelity.py</code></td>
+<td>Pool-backed models: subscription <code>inferencePriority</code> / InferenceObjective and payload fidelity through the EPP on the default gateway, and payload fidelity on a tenant gateway served by the IPP (<code>serial</code>; the tenant module also <code>legacy_ipp_pass2b</code>)</td>
 </tr>
 <tr>
 <td><code>echo_io</code></td>
@@ -4065,9 +4098,29 @@
 <td>Large payload echo (<code>serial</code>)</td>
 </tr>
 <tr>
+<td><code>large_io</code></td>
+<td><code>test_large_io.py</code></td>
+<td>Large payload streaming inference (~3.2MB prompt / ~145MB SSE, gated by <code>E2E_LARGE_IO=1</code>); validates WASM/ext_proc/Envoy buffer limits and progressive SSE delivery on the streaming path (<code>serial</code>)</td>
+</tr>
+<tr>
 <td><code>external</code></td>
 <td><code>test_external_oidc.py</code>, <code>test_external_model_routing.py</code>, Grid governance modules</td>
 <td>Externally gated OIDC/routing/admin tests</td>
+</tr>
+<tr>
+<td><code>oidc_condition</code></td>
+<td><code>test_oidc_ready_condition.py</code></td>
+<td>AITenant <code>OIDCReady</code> condition: happy path, failure reasons, recovery, removal (<code>serial</code>, <code>nightly</code>; skipped unless <code>EXTERNAL_OIDC=true</code>)</td>
+</tr>
+<tr>
+<td><code>oidc_tenant_inference</code></td>
+<td><code>test_oidc_tenant_inference.py</code></td>
+<td>Both-tenant happy path: realm-token API key mint and inference through each tenant's own gateway (<code>nightly</code>; skipped unless <code>EXTERNAL_OIDC=true</code>)</td>
+</tr>
+<tr>
+<td><code>oidc_portal_stack</code></td>
+<td><code>test_portal_stack_convergence.py</code></td>
+<td>Consumer portal stack convergence: routes Accepted, auth proxy available (<code>nightly</code>; skipped unless <code>EXTERNAL_OIDC=true</code> and <code>MAAS_PORTAL=true</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -4106,7 +4159,7 @@ the real PostgreSQL driver. Set it to a real read-replica URL to exercise the de
 database topology.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>./test/integration/postgresql.sh
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="nv">$?</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Integration tests passed&quot;</span><span class="w"> </span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Integration tests passed"</span><span class="w"> </span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">fi</span>
 </code></pre></div>
 <h3 id="e2e-tests-python">E2E Tests (Python)</h3>
@@ -4142,17 +4195,17 @@ database topology.</p>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">GATEWAY_HOST</span><span class="o">=</span><span class="s2">&quot;maas.apps.your-cluster.example.com&quot;</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">GATEWAY_HOST</span><span class="o">=</span><span class="s2">"maas.apps.your-cluster.example.com"</span>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">export</span><span class="w"> </span><span class="nv">E2E_SKIP_TLS_VERIFY</span><span class="o">=</span><span class="nb">true</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Match run_e2e_tests.sh (three passes):</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b&quot;</span><span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>--dist<span class="o">=</span>loadgroup<span class="w"> </span>-v
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;serial_exclusive and not legacy_ipp&quot;</span><span class="w"> </span>-v
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;((serial and not legacy_ipp) or legacy_ipp_pass2b) and not serial_exclusive&quot;</span><span class="w"> </span>-v
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>--dist<span class="o">=</span>loadgroup<span class="w"> </span>-v
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">"serial_exclusive and not legacy_ipp"</span><span class="w"> </span>-v
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>pytest<span class="w"> </span>tests/<span class="w"> </span>-m<span class="w"> </span><span class="s2">"((serial and not legacy_ipp) or legacy_ipp_pass2b) and not serial_exclusive"</span><span class="w"> </span>-v
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># Single file in pass 1 only:</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>pytest<span class="w"> </span>tests/test_subscription.py<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b&quot;</span><span class="w"> </span>-v
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>pytest<span class="w"> </span>tests/test_api_keys.py::TestAPIKeyCRUD<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b&quot;</span><span class="w"> </span>-v
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>pytest<span class="w"> </span>tests/test_subscription.py<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b"</span><span class="w"> </span>-v
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>pytest<span class="w"> </span>tests/test_api_keys.py::TestAPIKeyCRUD<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b"</span><span class="w"> </span>-v
 </code></pre></div>
 </div>
 </div>
@@ -4204,12 +4257,28 @@ database topology.</p>
 <td>pytest-xdist worker count for pass 1 (default <code>5</code>). Set to <code>1</code> for single-worker pass 1 without xdist; the serial passes are unaffected.</td>
 </tr>
 <tr>
+<td><code>E2E_NIGHTLY_WORKERS</code></td>
+<td>pytest-xdist worker count for the nightly pass (defaults to <code>E2E_PARALLEL_WORKERS</code>, i.e. <code>5</code>). The nightly pass splits like passes 1–2: non-serial nightly tests run in their <code>xdist_group</code>s, and <code>@serial</code>/<code>@serial_exclusive</code> nightly tests run afterwards on one worker. Set <code>1</code> for the historical single-worker nightly pass.</td>
+</tr>
+<tr>
 <td><code>E2E_SERIAL_WORKERS</code></td>
 <td>pytest-xdist lane count for serial pass 2b (default <code>1</code> everywhere, including CI). Lanes above 1 are implemented and were measured at 2 and 3 lanes, but they are <strong>not enabled by default</strong>: pass-2b files share the stored auth state of common models even across different <code>xdist_group</code>s, so concurrent lanes race (measured failure: <code>test_models_endpoint::test_empty_model_list</code>). Pass 2a is always one worker.</td>
 </tr>
 <tr>
 <td><code>LLMISVC_CONTROLLER_CPU_REQUEST</code> / <code>LLMISVC_CONTROLLER_CPU_LIMIT</code></td>
 <td>CPU that <code>deploy-platform.sh</code> gives <code>llmisvc-controller-manager</code> on the test cluster (defaults <code>1</code> / <code>2</code>; shipped is 100m). Set the limit empty to keep the shipped resources.</td>
+</tr>
+<tr>
+<td><code>E2E_LARGE_IO</code></td>
+<td>Set <code>1</code> or <code>true</code> to enable large payload I/O tests. Opt-in because: (1) each request sends and echoes ~3.2MB, making the suite slow (~3 min) and bandwidth-heavy; (2) the <code>echo-simulator-large-io</code> fixture requires a 1Gi memory limit which is expensive on shared clusters; (3) these tests validate a specific buffer-limit concern (WASM/ext_proc/Envoy truncation) rather than general model serving correctness, so they are not needed on every PR. Intended for nightly or extended runs.</td>
+</tr>
+<tr>
+<td><code>E2E_LARGE_IO_TIMEOUT</code></td>
+<td>Request timeout in seconds for large I/O tests (default <code>300</code>)</td>
+</tr>
+<tr>
+<td><code>E2E_LARGE_IO_WORDS</code></td>
+<td>Prompt size in words for large I/O tests (default <code>600000</code>, ~3.2MB)</td>
 </tr>
 </tbody>
 </table>
@@ -4228,18 +4297,18 @@ model, while <code>E2E_MODEL_NAME</code> sets the ID sent in the inference reque
 does not identify the model route. SSE parsing is centralized in
 <code>test_helper.assert_openai_sse_chat_stream</code>.</p>
 <h3 id="parallel-e2e-pytest-xdist">Parallel E2E (pytest-xdist)</h3>
-<p><code>run_e2e_tests.sh</code> and <code>run-tests-quick.sh</code> run <strong>three marker-filtered passes</strong> by default (default <code>E2E_PARALLEL_WORKERS=5</code>). Use <code>--serial-only</code> to run passes <strong>2a and 2b</strong> only; that mode skips pass 1. Direct <code>pytest</code> invocations must use the same selectors when a module mixes <code>@serial</code> and worker-tenant tests.</p>
+<p><code>run_e2e_tests.sh</code> and <code>run-tests-quick.sh</code> run <strong>three marker-filtered passes</strong> by default (default <code>E2E_PARALLEL_WORKERS=5</code>). Use <code>--serial-only</code> to run passes <strong>2a and 2b</strong> only; that mode skips pass 1. The nightly pass (pass 3) splits the same way by default (<code>E2E_NIGHTLY_WORKERS</code>, default <code>E2E_PARALLEL_WORKERS</code>): non-serial nightly tests run in their <code>xdist_group</code>s, and <code>@serial</code>/<code>@serial_exclusive</code> nightly tests run afterwards on one worker. Direct <code>pytest</code> invocations must use the same selectors when a module mixes <code>@serial</code> and worker-tenant tests.</p>
 <ol>
 <li><strong>Pass 1</strong>: <code>-m "not serial and not serial_exclusive and not legacy_ipp and not legacy_ipp_pass2b"</code></li>
 <li><strong>Pass 2a (<code>serial_exclusive</code>)</strong>: <code>-m "serial_exclusive and not legacy_ipp"</code></li>
-<li><strong>Pass 2b (serial)</strong>: <code>-m "((serial and not legacy_ipp) or legacy_ipp_pass2b) and not serial_exclusive"</code> — includes <code>test_per_tenant_ipp_isolation</code> after parallel work. Full legacy IPP catalog (<code>test_external_models</code>, <code>test_gateway_filter_chain</code>) stays <strong><code>legacy_ipp</code> opt-in</strong> only.</li>
+<li><strong>Pass 2b (serial)</strong>: <code>-m "((serial and not legacy_ipp) or legacy_ipp_pass2b) and not serial_exclusive"</code> — includes <code>test_per_tenant_ipp_isolation</code> and <code>test_tenant_ipp_payload_fidelity</code> after parallel work. Full legacy IPP catalog (<code>test_external_models</code>, <code>test_gateway_filter_chain</code>) stays <strong><code>legacy_ipp</code> opt-in</strong> only.</li>
 </ol>
 <p>Set <code>E2E_PARALLEL_WORKERS=1</code> to disable xdist on pass 1 while keeping the serial/non-serial split (useful for debugging on shared clusters). Pass <code>./run_e2e_tests.sh --serial-only</code> only when intentionally limiting the run to serial mutators.</p>
 <h4 id="xdist-groups">xdist Groups</h4>
 <p>Every test file must have a module-level <code>xdist_group</code> marker:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xdist_group</span><span class="p">(</span><span class="s2">&quot;api_keys&quot;</span><span class="p">)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xdist_group</span><span class="p">(</span><span class="s2">"api_keys"</span><span class="p">)</span>
 </code></pre></div>
 <p>All tests in a file run on the same xdist worker, grouped with other files sharing the same group name. Tests <strong>without</strong> an <code>xdist_group</code> marker are scattered round-robin across workers, which can cause resource conflicts.</p>
 <h4 id="group-assignment-rules">Group Assignment Rules</h4>
@@ -4255,7 +4324,7 @@ does not identify the model route. SSE parsing is centralized in
 <p><strong>Read-only tests go in <code>readonly</code></strong>: Tests that only read cluster state (no creates, no deletes, no patches) belong in the <code>readonly</code> group. This group finishes fast and never conflicts with other groups.</p>
 </li>
 <li>
-<p><strong>Self-managing tenant tests</strong> use <code>mt_lc_*</code>, <code>tenant_iso_*</code>, <code>tenant_inference</code>, or <code>tenant_ipp_ext_*</code> groups. Legacy per-tenant IPP isolation (<code>test_per_tenant_ipp_isolation.py</code>) uses <code>legacy_ipp_pass2b</code> and runs in serial pass 2b, not pass 1.</p>
+<p><strong>Self-managing tenant tests</strong> use <code>mt_lc_*</code>, <code>tenant_iso_*</code>, <code>tenant_inference</code>, or <code>tenant_ipp_ext_*</code> groups. Legacy per-tenant IPP modules (<code>test_per_tenant_ipp_isolation.py</code>, <code>test_tenant_ipp_payload_fidelity.py</code>) use <code>legacy_ipp_pass2b</code> and run in serial pass 2b, not pass 1.</p>
 </li>
 <li>
 <p><strong>Externally-gated tests go in <code>external</code></strong>: Tests that require external infrastructure (Keycloak OIDC, external endpoints) and use <code>pytest.mark.skipif</code> to self-gate belong in the <code>external</code> group.</p>
@@ -4367,7 +4436,7 @@ does not identify the model route. SSE parsing is centralized in
 </ol>
 <p><strong>Quick reference</strong> — a minimal handler test in <code>maas-api</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">func</span><span class="w"> </span><span class="nx">TestMyHandler_Returns200</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><span class="nx">testing</span><span class="p">.</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="nx">req</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">httptest</span><span class="p">.</span><span class="nx">NewRequest</span><span class="p">(</span><span class="nx">http</span><span class="p">.</span><span class="nx">MethodGet</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;/v1/my-endpoint&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span><span class="p">)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="nx">req</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">httptest</span><span class="p">.</span><span class="nx">NewRequest</span><span class="p">(</span><span class="nx">http</span><span class="p">.</span><span class="nx">MethodGet</span><span class="p">,</span><span class="w"> </span><span class="s">"/v1/my-endpoint"</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span><span class="p">)</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nx">rec</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">httptest</span><span class="p">.</span><span class="nx">NewRecorder</span><span class="p">()</span>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nx">handler</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">NewMyHandler</span><span class="p">(</span><span class="cm">/* fake dependencies */</span><span class="p">)</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
@@ -4400,7 +4469,7 @@ does not identify the model route. SSE parsing is centralized in
 <p><strong>Assign an xdist group</strong> — every test file must have a module-level <code>xdist_group</code> marker. Follow the <a href="#group-assignment-rules">group assignment rules</a> to pick the right group. If adding to an existing file, it already has a group.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xdist_group</span><span class="p">(</span><span class="s2">&quot;api_keys&quot;</span><span class="p">)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xdist_group</span><span class="p">(</span><span class="s2">"api_keys"</span><span class="p">)</span>
 </code></pre></div>
 </li>
 <li>
@@ -4534,7 +4603,7 @@ does not identify the model route. SSE parsing is centralized in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 12, 2026 20:53:40 UTC">November 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 13:55:14 UTC">December 7, 2026</span>
   </span>
 
     
@@ -4599,10 +4668,10 @@ does not identify the model route. SSE parsing is centralized in
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

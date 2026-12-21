@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -704,6 +704,34 @@
     
   
     Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../migration/upgrade-to-3.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.7
   
 
     
@@ -2998,7 +3026,7 @@
   <span class="md-ellipsis">
     
   
-    ExternalModel
+    ExternalModel and ExternalProvider
   
 
     
@@ -3257,6 +3285,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#gatewayclaimed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatewayClaimed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aitenantconsumerportalstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AITenantConsumerPortalStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3485,6 +3535,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#gatewayclaimed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatewayClaimed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aitenantconsumerportalstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AITenantConsumerPortalStatus
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3568,6 +3640,18 @@
 <td>No</td>
 <td>Deprecated compatibility field. Accepted but ignored; create standard Kubernetes RoleBindings instead.</td>
 </tr>
+<tr>
+<td>guardrails</td>
+<td>[]GuardrailAttachment</td>
+<td>No</td>
+<td>Reusable AIGuardrail policies attached as the platform-admin baseline for this tenant (at most 64). They resolve in <code>status.tenantNamespace</code> and apply to every authorized request; lower scopes add to this baseline and cannot remove it.</td>
+</tr>
+<tr>
+<td>consumerPortal</td>
+<td>AITenantConsumerPortalConfig</td>
+<td>No</td>
+<td>Consumer portal toggle: <code>enabled</code> (unset means enabled). ai-gateway-controller deploys the portal auth proxy, routes and AuthPolicies; only the default AITenant serves the portal today. Users sign in with <code>spec.oidc</code> when set, otherwise with OpenShift OAuth (see <code>status.consumerPortal</code>).</td>
+</tr>
 </tbody>
 </table>
 <p><code>spec.rbac</code> remains in the served schema only for upgrade compatibility with existing manifests. New manifests should omit it. The controller does not create, update, or delete user-managed RoleBindings from this field.
@@ -3585,7 +3669,7 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
 <h2 id="ownership-semantics">Ownership Semantics</h2>
 <p><code>AITenant</code> owns derived platform context for AITenant-managed tenants:</p>
 <ul>
-<li>Gateway context: <code>spec.gateway</code> intent and resolved <code>status.gatewayRef</code></li>
+<li>Gateway requested in <code>spec.gateway</code>, reported in <code>status.gatewayRef</code></li>
 <li>External OIDC context: <code>spec.oidc</code></li>
 <li>Tenant namespace metadata and tenant-admin Roles</li>
 </ul>
@@ -3613,11 +3697,12 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
 </tbody>
 </table>
 <p>The Gateway namespace is controller configuration, not an <code>AITenant</code> spec field. The Gateway must already exist, normally after network or cluster administrator approval. The controller only reads the Gateway and reports the resolved reference in <code>status.gatewayRef</code>; it does not create, label, annotate, reconcile, adopt, or delete Gateway resources.</p>
+<p>When you change <code>spec.gateway.name</code>, the tenant keeps its claim on the previous Gateway until it claims the new one. If the new Gateway is missing, the webhook rejects attempts to assign the previous Gateway to another tenant. Create the missing Gateway or correct the first tenant's reference, then retry the assignment after the controller releases the previous claim. The first tenant can also switch back to its previous Gateway.</p>
 <h3 id="experimental-large-response-buffer">Experimental large-response buffer</h3>
 <p>For large inference responses such as batched embeddings, MaaS applies a default <code>64 MB</code> Envoy listener buffer to the tenant Gateway. Platform administrators may override the experimental value with a Gateway annotation:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">metadata</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">annotations</span><span class="p">:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">maas.opendatahub.io/experimental-body-buffer-limit-mb</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;64&quot;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">maas.opendatahub.io/experimental-body-buffer-limit-mb</span><span class="p">:</span><span class="w"> </span><span class="s">"64"</span>
 </code></pre></div>
 <p>The value is an integer number of megabytes. Values from <code>1</code> through <code>64</code> are accepted; invalid or out-of-range values use the <code>64 MB</code> default. This annotation is experimental and may later move into the supported tenant configuration API.</p>
 <hr />
@@ -3648,12 +3733,80 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
 <tr>
 <td>gatewayRef</td>
 <td>TenantGatewayRef</td>
-<td>Resolved reference to the tenant Gateway.</td>
+<td>The requested Gateway. It may be missing or held by another tenant.</td>
 </tr>
 <tr>
 <td>conditions</td>
 <td>[]Condition</td>
-<td>Latest observations.</td>
+<td>Latest observations. See <a href="#gatewayclaimed">GatewayClaimed</a> for the claim on the tenant Gateway.</td>
+</tr>
+<tr>
+<td>consumerPortal</td>
+<td>AITenantConsumerPortalStatus</td>
+<td>Where the tenant's consumer portal is served and how users sign in. Written by ai-gateway-controller while the portal is served; absent otherwise. Data only: the portal's readiness and the reason it is not served are on the <code>ConsumerPortalProxyReady</code> condition.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gatewayclaimed">GatewayClaimed</h3>
+<p>The controller sets <code>status.gatewayRef</code> before it claims the Gateway. Check <code>GatewayClaimed</code> to see whether this tenant holds the exclusive claim. Treat a missing condition or an <code>observedGeneration</code> that differs from <code>metadata.generation</code> as <code>Unknown</code>.</p>
+<p>Even at the current generation, <code>GatewayClaimed</code> reflects the controller's last observation. The controller does not watch claim ConfigMaps, so manual edits may go unnoticed until the next reconciliation. Downgrading to a controller that predates this condition leaves its last value in place.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Reason</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>True</code></td>
+<td><code>Claimed</code></td>
+<td>This tenant holds the claim.</td>
+</tr>
+<tr>
+<td><code>False</code></td>
+<td><code>ClaimedByAnotherTenant</code></td>
+<td>Another tenant holds the claim. The message names it. The controller tries again every 30 seconds.</td>
+</tr>
+<tr>
+<td><code>Unknown</code></td>
+<td><code>ClaimPending</code></td>
+<td><code>gatewayRef</code> has changed and the new Gateway is not claimed yet, for example because it does not exist.</td>
+</tr>
+<tr>
+<td><code>Unknown</code></td>
+<td><code>GetFailed</code></td>
+<td>The controller could not read or write the claim, or the record does not reliably identify the Gateway and its holder.</td>
+</tr>
+<tr>
+<td><code>Unknown</code></td>
+<td><code>Unknown</code></td>
+<td>The last reconciliation ended before the claim was checked. <code>Ready</code> has the cause.</td>
+</tr>
+</tbody>
+</table>
+<p>Admission can reject a second tenant before it gets a status. If both tenants already exist, for example after concurrent requests or an upgrade, the one that loses the claim reports <code>False</code>.</p>
+<p>When a tenant moves from <code>gw-a</code> to a missing <code>gw-b</code>, it keeps its claim on <code>gw-a</code> and reports <code>Unknown</code> with reason <code>ClaimPending</code> for <code>gw-b</code>. Wait for the controller to release <code>gw-a</code> before assigning it to another tenant. If the new claim succeeds but releasing the old one fails, <code>GatewayClaimed</code> is <code>True</code> for <code>gw-b</code> while <code>Ready</code> is <code>False</code> with reason <code>GatewayClaimFailed</code>.</p>
+<h3 id="aitenantconsumerportalstatus">AITenantConsumerPortalStatus</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>url</td>
+<td>string</td>
+<td>Required. Public consumer portal URL (<code>https://</code>, at most 2048 characters), for example <code>https://maas.apps.example.com/maas-portal/</code>.</td>
+</tr>
+<tr>
+<td>authMode</td>
+<td>string</td>
+<td>Required. <code>OIDC</code> when users sign in with the tenant's <code>spec.oidc</code> provider; <code>OpenShift</code> when the tenant has no <code>spec.oidc</code> and users sign in with the cluster's OpenShift OAuth server.</td>
 </tr>
 </tbody>
 </table>
@@ -3668,7 +3821,7 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">gateway</span><span class="p">:</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">red-team</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">oidc</span><span class="p">:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">issuerUrl</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://keycloak.example.com/realms/red-team&quot;</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">issuerUrl</span><span class="p">:</span><span class="w"> </span><span class="s">"https://keycloak.example.com/realms/red-team"</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">red-team-maas</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nt">audience</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">red-team-maas</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">accessTokenPurposeClaim</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">token_use</span>
@@ -3706,7 +3859,7 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 9, 2026 09:02:55 UTC">November 9, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 14:34:47 UTC">December 15, 2026</span>
   </span>
 
     
@@ -3771,10 +3924,10 @@ For <code>spec.oidc</code> field semantics, including audience and access-token-
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

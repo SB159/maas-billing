@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -704,6 +704,34 @@
     
   
     Upgrade to 3.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/upgrade-to-3.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade to 3.7
   
 
     
@@ -3131,7 +3159,7 @@
   <span class="md-ellipsis">
     
   
-    ExternalModel
+    ExternalModel and ExternalProvider
   
 
     
@@ -3426,9 +3454,15 @@ Red Hat OpenShift AI (RHOAI). MaaS is installed by enabling it in the DataScienc
 <td>v1.2+</td>
 </tr>
 <tr>
-<td>v0.1.0+</td>
+<td>v0.1.0 – v0.2.x</td>
 <td>4.19.9+</td>
 <td>v1.4.2+ / v1.3</td>
+<td>v1.2+</td>
+</tr>
+<tr>
+<td>Unreleased (RHOAI 3.6)</td>
+<td>4.19.9+</td>
+<td>v1.4.2+ (except v1.6.0) / v1.5.1+</td>
 <td>v1.2+</td>
 </tr>
 </tbody>
@@ -3442,14 +3476,26 @@ unauthenticated. Upgrade to <strong>RHCL v1.4.1+</strong>. See
 for diagnosis.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">RHOAI 3.6 — use RHCL v1.5</p>
-<p>For RHOAI 3.6, use <strong>RHCL v1.5.0+</strong> (OLM channel <code>stable-1.5</code>). On RHCL 1.4.x,
-including the 1.4.3 that the default <code>stable</code> channel installs, a provider error
-response without token usage can hang for a caller with two or more
-MaaSSubscriptions while a TokenRateLimitPolicy is active
-(<a href="https://github.com/Kuadrant/wasm-shim/issues/425">Kuadrant/wasm-shim#425</a>).
-The 1.4 backport is not merged, and <code>stable-1.4</code> (1.4.4) is not a confirmed fix.
-When upgrading, switch the RHCL Subscription channel to <code>stable-1.5</code>.</p>
+<p class="admonition-title">RHOAI 3.6 — use RHCL v1.5.1</p>
+<p>For RHOAI 3.6, use <strong>RHCL v1.5.1+</strong> (OLM channel <code>stable-1.5</code>).</p>
+<ul>
+<li><strong>RHCL 1.5.0:</strong> the gateway closes every request still open after about 45 s,
+  streamed or not, and the client gets a truncated response with no error. On a
+  fresh install the gateway can also be OOM-killed in a loop. RHOAI 3.6 creates the
+  <code>maas-telemetry</code> TelemetryPolicy for every tenant, and RHCL 1.5.0 renders its
+  labels in random order, so it rewrites the gateway's Wasm EnvoyFilter every few
+  seconds and each rewrite drains the listener
+  (<a href="https://github.com/Kuadrant/kuadrant-operator/pull/2398">Kuadrant/kuadrant-operator#2398</a>).</li>
+<li><strong>RHCL 1.4.x</strong>, including the 1.4.3 that the default <code>stable</code> channel installs:
+  a provider error response without token usage can hang for a caller with two or
+  more MaaSSubscriptions while a TokenRateLimitPolicy is active
+  (<a href="https://github.com/Kuadrant/wasm-shim/issues/425">Kuadrant/wasm-shim#425</a>).
+  The 1.4 backport is not merged, and <code>stable-1.4</code> is not a confirmed fix.</li>
+</ul>
+<p>On ODH, community Kuadrant v1.6.0 has the same bug as RHCL 1.5.0. Earlier versions are
+not affected; on v1.6.0, upgrade to v1.6.1 or later.</p>
+<p>When upgrading, switch the RHCL Subscription channel to <code>stable-1.5</code> and check that
+the installed CSV is <code>rhcl-operator.v1.5.1</code> or later.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Other Kubernetes flavors</p>
@@ -3473,7 +3519,7 @@ resources.</p>
 <p>MaaS requires Red Hat OpenShift AI (RHOAI) version 3.0 or later, with the Model Serving
 component enabled (KServe) and properly configured for deploying models with
 <code>LLMInferenceService</code> resources.</p>
-<p>A specific requirement for MaaS v0.1.0+ is to set up RHOAI Model Serving with Red Hat Connectivity Link (RHCL) v1.3 or later.</p>
+<p>A specific requirement for MaaS v0.1.0+ is to set up RHOAI Model Serving with Red Hat Connectivity Link (RHCL) v1.3 or later. RHOAI 3.6 requires RHCL v1.5.1 or later; see <a href="#version-compatibility">Version Compatibility</a>.</p>
 <h2 id="observability-prerequisites-recommended">Observability Prerequisites (Recommended)</h2>
 <p>If you plan to use MaaS dashboards, showback, or usage metrics, the ODH monitoring stack needs to be enabled in the <a href="../platform-setup/#install-platform-operator">Platform Operator</a>.</p>
 <p>To enable the ODH monitoring stack, you need to configure DSCI <code>monitoring.metrics</code>. For example:</p>
@@ -3497,7 +3543,7 @@ component enabled (KServe) and properly configured for deploying models with
 <p>Note that enabling the ODH monitoring stack also requires to install the Cluster Observability Operator and OpenTelemetry Operator.</p>
 <p>See <a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html/managing_openshift_ai/managing-observability_managing-rhoai">Managing observability (RHOAI 3.4)</a>.</p>
 <h3 id="loki-for-access-logs">Loki for Access logs</h3>
-<p>To enable storing access logs from the MaaS gateway for logs-based showback or auditing, you need to configure a LokiStack. First, install the Loki Operator, and then configure a LokiStack named <code>usage</code> in the monitoring namespace configured in DSCI <code>spec.monitoring.namespace</code>, for example:</p>
+<p>Access logs for logs-based showback or auditing follow <code>Config.spec.usageLogging</code>. When it is <code>false</code> or omitted, the gateway sends logs to <code>data-science-usage-logs-collector</code> and the dashboards read LokiStack <code>data-science-usage-logs-lokistack</code> in the monitoring namespace configured in DSCI <code>spec.monitoring.namespace</code>. Create LokiStack <code>usage</code> in that namespace only when <code>usageLogging</code> is <code>true</code>. Install the Loki Operator, then apply a stack named <code>usage</code>, for example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">loki.grafana.com/v1</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LokiStack</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">metadata</span><span class="p">:</span>
@@ -3518,7 +3564,7 @@ component enabled (KServe) and properly configured for deploying models with
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1x.demo</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">    </span><span class="nt">schemas</span><span class="p">:</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">effectiveDate</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;2024-10-01&#39;</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">effectiveDate</span><span class="p">:</span><span class="w"> </span><span class="s">'2024-10-01'</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">        </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v13</span>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">    </span><span class="nt">secret</span><span class="p">:</span>
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">      </span><span class="nt">credentialMode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">static</span>
@@ -3572,7 +3618,7 @@ DSC and a Dashboard feature flag. See <a href="../maas-setup/#odhdashboardconfig
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 5, 2026 20:09:48 UTC">November 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 16:15:49 UTC">December 15, 2026</span>
   </span>
 
     
@@ -3637,10 +3683,10 @@ DSC and a Dashboard feature flag. See <a href="../maas-setup/#odhdashboardconfig
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "search.suggest", "search.boost", "navigation.instant"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
