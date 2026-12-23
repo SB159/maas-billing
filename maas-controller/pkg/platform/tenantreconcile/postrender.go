@@ -47,6 +47,13 @@ func PostRender(ctx context.Context, log logr.Logger, tenant client.Object, reso
 			continue
 		}
 
+		if resource.GroupVersionKind() == GVKTelemetryPolicy &&
+			resource.GetName() == baseTelemetryPolicyName {
+			log.V(1).Info("Skipping base TelemetryPolicy; replaced by configureTelemetryPolicyResources",
+				"name", resource.GetName(), "namespace", resource.GetNamespace())
+			continue
+		}
+
 		annotations := resource.GetAnnotations()
 		if annotations != nil && annotations[AnnotationManaged] == "false" {
 			log.V(2).Info("Skipping resource due to opendatahub.io/managed=false annotation",

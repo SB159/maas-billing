@@ -136,6 +136,64 @@ func TestBuildTelemetryLabels(t *testing.T) {
 	}
 }
 
+func TestPostRender_SkipsBaseTelemetryPolicy(t *testing.T) {
+	base := unstructured.Unstructured{}
+	base.SetGroupVersionKind(GVKTelemetryPolicy)
+	base.SetName(baseTelemetryPolicyName)
+	base.SetNamespace("openshift-ingress")
+	require.NoError(t, unstructured.SetNestedMap(base.Object, map[string]any{
+		"default": map[string]any{
+			"labels": map[string]any{
+				"model": "responseBodyJSON(\"/model\")",
+			},
+		},
+	}, "spec", "metrics"))
+
+	tenant := &maasv1alpha1.MaasTenantConfig{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      maasv1alpha1.MaasTenantConfigInstanceName,
+			Namespace: "ai-tenant-redteam",
+			Labels: map[string]string{
+				LabelTenantName:      "redteam",
+				LabelTenantNamespace: "ai-tenant-redteam",
+			},
+		},
+	}
+	params := PlatformParams{
+		GatewayNamespace: "openshift-ingress",
+		GatewayName:      "redteam",
+		TenantIdentifier: "redteam",
+	}
+
+	resources, err := PostRender(context.Background(), logr.Discard(), tenant,
+		[]unstructured.Unstructured{base}, params)
+	require.NoError(t, err)
+
+	for _, r := range resources {
+		if r.GroupVersionKind() == GVKTelemetryPolicy && r.GetName() == baseTelemetryPolicyName {
+			t.Fatal("base TelemetryPolicy must not appear in PostRender output")
+		}
+	}
+
+	telemetryName := TelemetryPolicyName("redteam")
+	var tenantPolicy *unstructured.Unstructured
+	for i := range resources {
+		r := &resources[i]
+		if r.GroupVersionKind() == GVKTelemetryPolicy && r.GetName() == telemetryName {
+			tenantPolicy = r
+			break
+		}
+	}
+	require.NotNil(t, tenantPolicy, "expected tenant TelemetryPolicy %q", telemetryName)
+
+	labels, found, err := unstructured.NestedMap(tenantPolicy.Object,
+		"spec", "metrics", "default", "labels")
+	require.NoError(t, err)
+	require.True(t, found)
+	assert.Equal(t, telemetryPriorityClassCEL, labels["priority_class"])
+	assert.Equal(t, telemetryIdentityResolutionCEL, labels["identity_resolution_outcome"])
+}
+
 func TestConfigureTelemetryPolicyResourcesIncludesProducerScope(t *testing.T) {
 	tenant := &maasv1alpha1.MaasTenantConfig{
 		ObjectMeta: metav1.ObjectMeta{
